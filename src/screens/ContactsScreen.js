@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,48 +7,66 @@ import {
   SafeAreaView,
   TouchableOpacity,
   TextInput,
-  Image,
+  ActivityIndicator,
 } from 'react-native';
 import { colors, spacing, typography } from '../../design-system';
 import Button from '../components/Button';
+import { useContacts } from '../hooks/useContacts';
 
 const ContactsScreen = ({ navigation }) => {
-  const [contacts, setContacts] = useState([
-    { id: '1', name: 'Alexandre Martin', email: 'alex@example.com', phone: '+33 6 12 34 56 78', role: 'Client', project: 'Projet Alpha', avatarColor: '#6C63FF' },
-    { id: '2', name: 'Sophie Lefebvre', email: 'sophie@example.com', phone: '+33 6 23 45 67 89', role: 'Designer', project: 'Mjoulia', avatarColor: '#FF6584' },
-    { id: '3', name: 'Thomas Dubois', email: 'thomas@example.com', phone: '+33 6 34 56 78 90', role: 'Développeur', project: 'Projet Beta', avatarColor: '#00B894' },
-    { id: '4', name: 'Julie Moreau', email: 'julie@example.com', phone: '+33 6 45 67 89 01', role: 'Product Owner', project: 'Mjoulia', avatarColor: '#0984E3' },
-    { id: '5', name: 'David Petit', email: 'david@example.com', phone: '+33 6 56 78 90 12', role: 'Client', project: 'Projet Gamma', avatarColor: '#FDCB6E' },
-    { id: '6', name: 'Marie Lambert', email: 'marie@example.com', phone: '+33 6 67 89 01 23', role: 'QA', project: 'Mjoulia', avatarColor: '#E17055' },
-  ]);
-  const [search, setSearch] = useState('');
-  const [selectedContact, setSelectedContact] = useState(null);
+  const {
+    contacts,
+    loading,
+    error,
+    searchQuery,
+    loadContacts,
+    createContact,
+    editContact,
+    removeContact,
+    setSearch,
+  } = useContacts();
 
-  const filteredContacts = contacts.filter((contact) =>
-    contact.name.toLowerCase().includes(search.toLowerCase()) ||
-    contact.email.toLowerCase().includes(search.toLowerCase()) ||
-    contact.role.toLowerCase().includes(search.toLowerCase())
-  );
+  const [selectedContact, setSelectedContact] = useState(null);
+  const [showDetailPanel, setShowDetailPanel] = useState(false);
+
+  useEffect(() => {
+    loadContacts();
+  }, []);
 
   const handleAddContact = () => {
-    // In a real app, this would open a form
+    // Créer un contact mock pour l'exemple
     const newContact = {
-      id: Date.now().toString(),
-      name: 'Nouveau contact',
+      firstName: 'Nouveau',
+      lastName: 'Contact',
       email: 'nouveau@example.com',
       phone: '+33 6 00 00 00 00',
-      role: 'À définir',
-      project: 'Mjoulia',
-      avatarColor: colors.primary,
+      company: 'Mjoulia',
+      jobTitle: 'À définir',
+      category: 'client',
+      tags: ['nouveau'],
     };
-    setContacts([...contacts, newContact]);
+    createContact(newContact);
   };
 
   const handleDeleteContact = (id) => {
-    setContacts(contacts.filter(contact => contact.id !== id));
+    removeContact(id);
     if (selectedContact?.id === id) {
       setSelectedContact(null);
+      setShowDetailPanel(false);
     }
+  };
+
+  const handleContactPress = (contact) => {
+    setSelectedContact(contact);
+    setShowDetailPanel(true);
+  };
+
+  const formatContactName = (contact) => {
+    return `${contact.firstName} ${contact.lastName}`;
+  };
+
+  const getInitials = (contact) => {
+    return `${contact.firstName[0]}${contact.lastName[0]}`.toUpperCase();
   };
 
   const renderContact = ({ item }) => (
@@ -57,17 +75,16 @@ const ContactsScreen = ({ navigation }) => {
         styles.contactCard,
         selectedContact?.id === item.id && styles.contactCardSelected,
       ]}
-      onPress={() => setSelectedContact(item)}
+      onPress={() => handleContactPress(item)}
     >
       <View style={styles.contactHeader}>
         <View style={[styles.avatar, { backgroundColor: item.avatarColor }]}>
-          <Text style={styles.avatarText}>
-            {item.name.split(' ').map(n => n[0]).join('')}
-          </Text>
+          <Text style={styles.avatarText}>{getInitials(item)}</Text>
         </View>
         <View style={styles.contactInfo}>
-          <Text style={styles.contactName}>{item.name}</Text>
-          <Text style={styles.contactRole}>{item.role}</Text>
+          <Text style={styles.contactName}>{formatContactName(item)}</Text>
+          <Text style={styles.contactRole}>{item.jobTitle}</Text>
+          <Text style={styles.contactCompany}>{item.company}</Text>
         </View>
         <TouchableOpacity
           style={styles.actionButton}
@@ -87,11 +104,20 @@ const ContactsScreen = ({ navigation }) => {
           <Text style={styles.detailValue}>{item.phone}</Text>
         </View>
         <View style={styles.detailRow}>
-          <Text style={styles.detailLabel}>Projet:</Text>
-          <View style={styles.projectBadge}>
-            <Text style={styles.projectText}>{item.project}</Text>
+          <Text style={styles.detailLabel}>Catégorie:</Text>
+          <View style={styles.categoryBadge}>
+            <Text style={styles.categoryText}>{item.category}</Text>
           </View>
         </View>
+        {item.tags && item.tags.length > 0 && (
+          <View style={styles.tags}>
+            {item.tags.map((tag, index) => (
+              <View key={index} style={styles.tag}>
+                <Text style={styles.tagText}>{tag}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
       
       <View style={styles.contactActions}>
@@ -115,6 +141,14 @@ const ContactsScreen = ({ navigation }) => {
     </TouchableOpacity>
   );
 
+  // Calculer les statistiques
+  const stats = {
+    total: contacts.length,
+    clients: contacts.filter(c => c.category === 'client').length,
+    collaborators: contacts.filter(c => c.category === 'collaborator').length,
+    suppliers: contacts.filter(c => c.category === 'supplier').length,
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
@@ -124,6 +158,7 @@ const ContactsScreen = ({ navigation }) => {
           title="➕ Nouveau contact"
           onPress={handleAddContact}
           size="small"
+          loading={loading}
         />
       </View>
 
@@ -132,11 +167,14 @@ const ContactsScreen = ({ navigation }) => {
         <TextInput
           style={styles.searchInput}
           placeholder="Rechercher un contact..."
-          value={search}
+          value={searchQuery}
           onChangeText={setSearch}
           placeholderTextColor={colors.textLight}
         />
-        <TouchableOpacity style={styles.searchButton}>
+        <TouchableOpacity 
+          style={styles.searchButton}
+          onPress={() => loadContacts()}
+        >
           <Text style={styles.searchButtonText}>🔍</Text>
         </TouchableOpacity>
       </View>
@@ -144,54 +182,64 @@ const ContactsScreen = ({ navigation }) => {
       {/* Stats */}
       <View style={styles.stats}>
         <View style={styles.stat}>
-          <Text style={styles.statValue}>{contacts.length}</Text>
+          <Text style={styles.statValue}>{stats.total}</Text>
           <Text style={styles.statLabel}>Total</Text>
         </View>
         <View style={styles.stat}>
-          <Text style={styles.statValue}>
-            {contacts.filter(c => c.role === 'Client').length}
-          </Text>
+          <Text style={styles.statValue}>{stats.clients}</Text>
           <Text style={styles.statLabel}>Clients</Text>
         </View>
         <View style={styles.stat}>
-          <Text style={styles.statValue}>
-            {contacts.filter(c => c.project === 'Mjoulia').length}
-          </Text>
-          <Text style={styles.statLabel}>Équipe</Text>
+          <Text style={styles.statValue}>{stats.collaborators}</Text>
+          <Text style={styles.statLabel}>Collaborateurs</Text>
         </View>
-        <TouchableOpacity style={styles.stat}>
-          <Text style={styles.statValue}>📊</Text>
-          <Text style={styles.statLabel}>Rapport</Text>
-        </TouchableOpacity>
+        <View style={styles.stat}>
+          <Text style={styles.statValue}>{stats.suppliers}</Text>
+          <Text style={styles.statLabel}>Fournisseurs</Text>
+        </View>
       </View>
 
       {/* Contact List */}
-      <FlatList
-        data={filteredContacts}
-        renderItem={renderContact}
-        keyExtractor={(item) => item.id}
-        style={styles.list}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-      />
+      {loading ? (
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Chargement des contacts...</Text>
+        </View>
+      ) : error ? (
+        <View style={styles.centered}>
+          <Text style={styles.errorText}>Erreur de chargement</Text>
+          <Text style={styles.errorSubtext}>{error}</Text>
+          <Button title="Réessayer" onPress={loadContacts} />
+        </View>
+      ) : (
+        <FlatList
+          data={contacts}
+          renderItem={renderContact}
+          keyExtractor={(item) => item.id}
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          refreshing={loading}
+          onRefresh={loadContacts}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
 
-      {/* Selected Contact Details */}
-      {selectedContact && (
+      {/* Selected Contact Details Panel */}
+      {selectedContact && showDetailPanel && (
         <View style={styles.detailPanel}>
           <View style={styles.detailPanelHeader}>
             <Text style={styles.detailPanelTitle}>Détails du contact</Text>
-            <TouchableOpacity onPress={() => setSelectedContact(null)}>
+            <TouchableOpacity onPress={() => setShowDetailPanel(false)}>
               <Text style={styles.closeButton}>×</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.detailPanelContent}>
-            <View style={styles.selectedAvatar}>
-              <Text style={styles.selectedAvatarText}>
-                {selectedContact.name.split(' ').map(n => n[0]).join('')}
-              </Text>
+            <View style={[styles.selectedAvatar, { backgroundColor: selectedContact.avatarColor }]}>
+              <Text style={styles.selectedAvatarText}>{getInitials(selectedContact)}</Text>
             </View>
-            <Text style={styles.selectedName}>{selectedContact.name}</Text>
-            <Text style={styles.selectedRole}>{selectedContact.role}</Text>
+            <Text style={styles.selectedName}>{formatContactName(selectedContact)}</Text>
+            <Text style={styles.selectedRole}>{selectedContact.jobTitle}</Text>
+            <Text style={styles.selectedCompany}>{selectedContact.company}</Text>
             
             <View style={styles.selectedDetails}>
               <View style={styles.selectedDetail}>
@@ -203,16 +251,29 @@ const ContactsScreen = ({ navigation }) => {
                 <Text style={styles.selectedDetailValue}>{selectedContact.phone}</Text>
               </View>
               <View style={styles.selectedDetail}>
-                <Text style={styles.selectedDetailLabel}>Projet</Text>
-                <Text style={styles.selectedDetailValue}>{selectedContact.project}</Text>
+                <Text style={styles.selectedDetailLabel}>Catégorie</Text>
+                <Text style={styles.selectedDetailValue}>{selectedContact.category}</Text>
+              </View>
+              <View style={styles.selectedDetail}>
+                <Text style={styles.selectedDetailLabel}>Ajouté le</Text>
+                <Text style={styles.selectedDetailValue}>
+                  {new Date(selectedContact.createdAt).toLocaleDateString('fr-FR')}
+                </Text>
               </View>
             </View>
+            
+            {selectedContact.notes && (
+              <View style={styles.notesContainer}>
+                <Text style={styles.notesLabel}>Notes :</Text>
+                <Text style={styles.notesText}>{selectedContact.notes}</Text>
+              </View>
+            )}
             
             <Button
               title="Modifier le contact"
               variant="outline"
               onPress={() => {
-                // TODO: Implement edit
+                // TODO: Implement edit modal
               }}
               style={styles.editButton}
             />
@@ -288,6 +349,28 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textLight,
   },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  loadingText: {
+    ...typography.body,
+    color: colors.textLight,
+    marginTop: spacing.md,
+  },
+  errorText: {
+    ...typography.heading3,
+    color: colors.error,
+    marginBottom: spacing.sm,
+  },
+  errorSubtext: {
+    ...typography.body,
+    color: colors.textLight,
+    marginBottom: spacing.lg,
+    textAlign: 'center',
+  },
   list: {
     flex: 1,
   },
@@ -335,6 +418,11 @@ const styles = StyleSheet.create({
   contactRole: {
     ...typography.bodySmall,
     color: colors.textLight,
+    marginBottom: spacing.xs,
+  },
+  contactCompany: {
+    ...typography.caption,
+    color: colors.textLight,
   },
   actionButton: {
     width: 28,
@@ -367,15 +455,34 @@ const styles = StyleSheet.create({
     color: colors.text,
     flex: 1,
   },
-  projectBadge: {
+  categoryBadge: {
     backgroundColor: colors.primary + '20',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: 4,
   },
-  projectText: {
+  categoryText: {
     ...typography.caption,
     color: colors.primary,
+  },
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: spacing.sm,
+  },
+  tag: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: 4,
+    marginRight: spacing.xs,
+    marginBottom: spacing.xs,
+  },
+  tagText: {
+    ...typography.caption,
+    color: colors.textLight,
   },
   contactActions: {
     flexDirection: 'row',
@@ -405,7 +512,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: spacing.lg,
-    maxHeight: '50%',
+    maxHeight: '70%',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.1,
@@ -434,7 +541,6 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.md,
@@ -449,6 +555,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   selectedRole: {
+    ...typography.body,
+    color: colors.textLight,
+    marginBottom: spacing.xs,
+  },
+  selectedCompany: {
     ...typography.body,
     color: colors.textLight,
     marginBottom: spacing.lg,
@@ -472,6 +583,20 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
     fontWeight: '600',
+  },
+  notesContainer: {
+    width: '100%',
+    marginBottom: spacing.lg,
+  },
+  notesLabel: {
+    ...typography.body,
+    color: colors.textLight,
+    marginBottom: spacing.xs,
+  },
+  notesText: {
+    ...typography.body,
+    color: colors.text,
+    fontStyle: 'italic',
   },
   editButton: {
     width: '100%',

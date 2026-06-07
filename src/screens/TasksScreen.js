@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,52 +11,40 @@ import {
 } from 'react-native';
 import { colors, spacing, typography } from '../../design-system';
 import Button from '../components/Button';
+import { useTasks } from '../hooks/useTasks';
 
 const TasksScreen = ({ navigation }) => {
-  const [tasks, setTasks] = useState([
-    { id: '1', title: 'Finaliser le design system', description: 'Intégrer tous les composants du design system', completed: false, priority: 'high', dueDate: '2026-06-07', project: 'Mjoulia' },
-    { id: '2', title: 'Réviser les wireframes', description: 'Valider les écrans avec l\'équipe UX', completed: true, priority: 'medium', dueDate: '2026-06-06', project: 'Mjoulia' },
-    { id: '3', title: 'Appel client XYZ', description: 'Préparer l\'agenda et les questions', completed: false, priority: 'high', dueDate: '2026-06-08', project: 'Projet Alpha' },
-    { id: '4', title: 'Préparer présentation', description: 'Créer slides pour la réunion de vendredi', completed: false, priority: 'low', dueDate: '2026-06-10', project: 'Projet Beta' },
-    { id: '5', title: 'Écrire documentation', description: 'Documenter l\'API des composants', completed: false, priority: 'medium', dueDate: '2026-06-09', project: 'Mjoulia' },
-  ]);
-  const [filter, setFilter] = useState('all'); // 'all', 'active', 'completed'
+  const {
+    tasks,
+    loading,
+    filter,
+    activeCount,
+    completedCount,
+    loadTasks,
+    createTask,
+    editTask,
+    removeTask,
+    toggleTaskCompletion,
+    changeFilter,
+  } = useTasks();
+
   const [modalVisible, setModalVisible] = useState(false);
   const [newTask, setNewTask] = useState({ title: '', description: '', priority: 'medium' });
   const [editingTask, setEditingTask] = useState(null);
 
-  const filteredTasks = tasks.filter((task) => {
-    if (filter === 'active') return !task.completed;
-    if (filter === 'completed') return task.completed;
-    return true;
-  });
-
-  const toggleTask = (id) => {
-    setTasks(tasks.map(task => 
-      task.id === id ? { ...task, completed: !task.completed } : task
-    ));
-  };
-
-  const deleteTask = (id) => {
-    setTasks(tasks.filter(task => task.id !== id));
-  };
+  useEffect(() => {
+    loadTasks();
+  }, []);
 
   const handleSaveTask = () => {
     if (editingTask) {
-      // Update existing task
-      setTasks(tasks.map(task => 
-        task.id === editingTask.id ? { ...editingTask, ...newTask } : task
-      ));
+      editTask(editingTask.id, newTask);
     } else {
-      // Add new task
-      const task = {
-        id: Date.now().toString(),
+      createTask({
         ...newTask,
-        completed: false,
-        dueDate: '2026-06-12',
         project: 'Mjoulia',
-      };
-      setTasks([...tasks, task]);
+        dueDate: '2026-06-12',
+      });
     }
     setNewTask({ title: '', description: '', priority: 'medium' });
     setEditingTask(null);
@@ -84,14 +72,14 @@ const TasksScreen = ({ navigation }) => {
   const renderTask = ({ item }) => (
     <TouchableOpacity 
       style={styles.taskCard}
-      onPress={() => toggleTask(item.id)}
+      onPress={() => toggleTaskCompletion(item.id)}
       onLongPress={() => handleEditTask(item)}
     >
       <View style={styles.taskHeader}>
         <View style={[styles.priorityBadge, { backgroundColor: priorityColors[item.priority] }]}>
           <Text style={styles.priorityText}>{priorityLabels[item.priority]}</Text>
         </View>
-        <TouchableOpacity onPress={() => deleteTask(item.id)} style={styles.deleteButton}>
+        <TouchableOpacity onPress={() => removeTask(item.id)} style={styles.deleteButton}>
           <Text style={styles.deleteText}>×</Text>
         </TouchableOpacity>
       </View>
@@ -149,7 +137,7 @@ const TasksScreen = ({ navigation }) => {
       <View style={styles.filters}>
         <TouchableOpacity 
           style={[styles.filterButton, filter === 'all' && styles.filterActive]}
-          onPress={() => setFilter('all')}
+          onPress={() => changeFilter('all')}
         >
           <Text style={[styles.filterText, filter === 'all' && styles.filterTextActive]}>
             Toutes ({tasks.length})
@@ -157,29 +145,31 @@ const TasksScreen = ({ navigation }) => {
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.filterButton, filter === 'active' && styles.filterActive]}
-          onPress={() => setFilter('active')}
+          onPress={() => changeFilter('active')}
         >
           <Text style={[styles.filterText, filter === 'active' && styles.filterTextActive]}>
-            Actives ({tasks.filter(t => !t.completed).length})
+            Actives ({activeCount})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.filterButton, filter === 'completed' && styles.filterActive]}
-          onPress={() => setFilter('completed')}
+          onPress={() => changeFilter('completed')}
         >
           <Text style={[styles.filterText, filter === 'completed' && styles.filterTextActive]}>
-            Terminées ({tasks.filter(t => t.completed).length})
+            Terminées ({completedCount})
           </Text>
         </TouchableOpacity>
       </View>
 
       {/* Task List */}
       <FlatList
-        data={filteredTasks}
+        data={tasks}
         renderItem={renderTask}
         keyExtractor={(item) => item.id}
         style={styles.list}
         contentContainerStyle={styles.listContent}
+        refreshing={loading}
+        onRefresh={loadTasks}
       />
 
       {/* Add/Edit Task Modal */}

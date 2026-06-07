@@ -1,0 +1,31 @@
+{
+  "platform": "android",
+  "device": "tablet7",
+  "generatedAt": "2026-06-07T07:57:04.601Z",
+  "specs": {
+    "name": "7\" Tablet",
+    "resolution": "1600x900",
+    "display": "7\"",
+    "dpi": 213,
+    "count": 2,
+    "orientation": "landscape"
+  },
+  "screenshots": [
+    {
+      "name": "dashboard",
+      "title": "Tableau de bord",
+      "path": "assets/screenshots/android/tablet7/dashboard-tablet7-1780819024600.svg",
+      "resolution": "1600x900",
+      "device": "7\" Tablet",
+      "timestamp": "2026-06-07T07:57:04.600Z"
+    },
+    {
+      "name": "tasks",
+      "title": "Liste des tâches",
+      "path": "assets/screenshots/android/tablet7/tasks-tablet7-1780819024601.svg",
+      "resolution": "1600x900",
+      "device": "7\" Tablet",
+      "timestamp": "2026-06-07T07:57:04.601Z"
+    }
+  ]
+}

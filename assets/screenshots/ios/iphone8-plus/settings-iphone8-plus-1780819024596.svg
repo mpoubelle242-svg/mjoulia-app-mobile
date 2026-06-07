@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1242" height="2208" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#4A6FA5"/>
+  <rect x="10" y="10" width="1222" height="2188" 
+        fill="none" stroke="#2C3E50" stroke-width="2" rx="20"/>
+  
+  <!-- En-tête de l'application -->
+  <rect x="20" y="20" width="1202" height="60" fill="#2C3E50" rx="10"/>
+  <text x="621" y="55" font-family="Arial, sans-serif" font-size="24" 
+        fill="#FFFFFF" text-anchor="middle" font-weight="bold">Mjoulia</text>
+  
+  <!-- Zone de contenu -->
+  <rect x="40" y="100" width="1162" height="2028" fill="#34495E" rx="15"/>
+  
+  <!-- Titre de la capture -->
+  <text x="621" y="150" font-family="Arial, sans-serif" font-size="32" 
+        fill="#FFFFFF" text-anchor="middle" font-weight="bold">Paramètres</text>
+  
+  <!-- Description -->
+  <text x="621" y="1104" font-family="Arial, sans-serif" font-size="18" 
+        fill="#FFFFFF" text-anchor="middle">Configuration de l'application et préférences</text>
+  
+  <!-- Informations de résolution -->
+  <text x="621" y="2128" font-family="Arial, sans-serif" font-size="14" 
+        fill="#FFFFFF" text-anchor="middle">Résolution: 1242x2208</text>
+  <text x="621" y="2158" font-family="Arial, sans-serif" font-size="14" 
+        fill="#FFFFFF" text-anchor="middle">iPhone 8 Plus</text>
+  
+  <!-- État de la capture -->
+  <rect x="1062" y="2088" width="150" height="40" fill="#27AE60" rx="8"/>
+  <text x="1137" y="2113" font-family="Arial, sans-serif" font-size="14" 
+        fill="white" text-anchor="middle">CAPTURE REQUISE</text>
+</svg>

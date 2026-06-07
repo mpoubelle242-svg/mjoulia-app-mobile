@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1290" height="2796" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#4A6FA5"/>
+  <rect x="10" y="10" width="1270" height="2776" 
+        fill="none" stroke="#2C3E50" stroke-width="2" rx="20"/>
+  
+  <!-- En-tête de l'application -->
+  <rect x="20" y="20" width="1250" height="60" fill="#2C3E50" rx="10"/>
+  <text x="645" y="55" font-family="Arial, sans-serif" font-size="24" 
+        fill="#FFFFFF" text-anchor="middle" font-weight="bold">Mjoulia</text>
+  
+  <!-- Zone de contenu -->
+  <rect x="40" y="100" width="1210" height="2616" fill="#34495E" rx="15"/>
+  
+  <!-- Titre de la capture -->
+  <text x="645" y="150" font-family="Arial, sans-serif" font-size="32" 
+        fill="#FFFFFF" text-anchor="middle" font-weight="bold">Connexion</text>
+  
+  <!-- Description -->
+  <text x="645" y="1398" font-family="Arial, sans-serif" font-size="18" 
+        fill="#FFFFFF" text-anchor="middle">Page d'authentification sécurisée</text>
+  
+  <!-- Informations de résolution -->
+  <text x="645" y="2716" font-family="Arial, sans-serif" font-size="14" 
+        fill="#FFFFFF" text-anchor="middle">Résolution: 1290x2796</text>
+  <text x="645" y="2746" font-family="Arial, sans-serif" font-size="14" 
+        fill="#FFFFFF" text-anchor="middle">iPhone 14 Pro Max</text>
+  
+  <!-- État de la capture -->
+  <rect x="1110" y="2676" width="150" height="40" fill="#27AE60" rx="8"/>
+  <text x="1185" y="2701" font-family="Arial, sans-serif" font-size="14" 
+        fill="white" text-anchor="middle">CAPTURE REQUISE</text>
+</svg>

@@ -75,6 +75,7 @@ const Button = ({
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}
+      testID="button"
     >
       {loading ? (
         <ActivityIndicator

@@ -1,0 +1,72 @@
+{
+  "ios": {
+    "name": "Mjoulia",
+    "subtitle": "Gestion pour créateurs indépendants",
+    "primaryCategory": "public.app-category.productivity",
+    "secondaryCategory": "public.app-category.business",
+    "privacyPolicyUrl": "https://mjoulia.com/privacy",
+    "supportUrl": "https://mjoulia.com/support",
+    "marketingUrl": "https://mjoulia.com",
+    "keywords": ["productivité", "créateurs", "indépendants", "gestion", "tâches", "contacts", "organisation"],
+    "descriptions": {
+      "fr": {
+        "short": "Application de productivité pour créateurs et indépendants",
+        "full": "Mjoulia est l'application de productivité conçue spécialement pour les créateurs et travailleurs indépendants. Gérez vos tâches, contacts clients et projets en un seul endroit.\n\nFonctionnalités principales:\n- Dashboard personnalisable avec vos indicateurs clés\n- Gestion complète des tâches (créer, modifier, suivre)\n- Système de contacts clients avec recherche rapide\n- Mode sombre/clair adaptatif\n- Synchronisation locale sécurisée"
+      },
+      "en": {
+        "short": "Productivity app for creators and freelancers",
+        "full": "Mjoulia is the productivity app designed specifically for creators and freelancers. Manage your tasks, client contacts, and projects in one place.\n\nKey features:\n- Customizable dashboard with your key metrics\n- Complete task management (create, edit, track)\n- Client contact system with quick search\n- Adaptive dark/light mode\n- Secure local synchronization"
+      }
+    },
+    "screenshotSpecs": [
+      {
+        "device": "iphone65",
+        "displayName": "iPhone 6.5\" (iPhone 14 Pro Max)",
+        "resolution": "1290x2796",
+        "count": 5
+      },
+      {
+        "device": "iphone55",
+        "displayName": "iPhone 5.5\" (iPhone 8 Plus)",
+        "resolution": "1242x2208",
+        "count": 5
+      }
+    ]
+  },
+  "android": {
+    "name": "Mjoulia",
+    "shortDescription": "Productivity app for creators and freelancers",
+    "fullDescription": "Mjoulia is the productivity app designed specifically for creators and freelancers. Manage your tasks, client contacts, and projects in one place.\n\nKey features:\n- Customizable dashboard with your key metrics\n- Complete task management (create, edit, track)\n- Client contact system with quick search\n- Adaptive dark/light mode\n- Secure local synchronization",
+    "category": "PRODUCTIVITY",
+    "contentRating": "EVERYONE",
+    "privacyPolicyUrl": "https://mjoulia.com/privacy",
+    "supportEmail": "support@mjoulia.com",
+    "website": "https://mjoulia.com",
+    "dataSafety": {
+      "dataCollected": false,
+      "dataShared": false,
+      "securityPractices": "Data is encrypted in transit and stored locally on device"
+    },
+    "screenshotSpecs": [
+      {
+        "format": "16:9",
+        "resolution": "1600x900",
+        "deviceType": "7-inch tablet",
+        "count": 2
+      },
+      {
+        "format": "9:16",
+        "resolution": "1080x1920",
+        "deviceType": "phone",
+        "count": 2
+      }
+    ]
+  },
+  "general": {
+    "bundleId": "com.mjoulia.app",
+    "packageName": "com.mjoulia.app",
+    "version": "1.0.0",
+    "buildNumber": "1",
+    "copyright": "© 2026 Mjoulia"
+  }
+}

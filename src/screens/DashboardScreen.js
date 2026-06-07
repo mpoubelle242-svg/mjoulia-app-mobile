@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,50 +7,85 @@ import {
   SafeAreaView,
   TouchableOpacity,
   RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { colors, spacing, typography } from '../../design-system';
 import Button from '../components/Button';
+import { useDashboard } from '../hooks/useDashboard';
+import AnimatedView from '../components/AnimatedView';
+import AnimatedCard from '../components/AnimatedCard';
+import AnimatedButton from '../components/AnimatedButton';
 
 const DashboardScreen = ({ navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
+  const {
+    loading,
+    error,
+    stats,
+    recentTasks,
+    upcomingEvents,
+    loadDashboard,
+    refresh,
+  } = useDashboard();
+
+  // Charger les données au montage
+  useEffect(() => {
+    loadDashboard();
+  }, []);
 
   const onRefresh = () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1000);
+    refresh();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 1000);
   };
 
-  const stats = [
-    { label: 'Tâches en cours', value: '12', icon: '📋' },
-    { label: 'Tâches terminées', value: '45', icon: '✅' },
-    { label: 'Contacts', value: '23', icon: '👥' },
-    { label: 'Projets actifs', value: '3', icon: '🚀' },
-  ];
+  // Si chargement initial
+  if (loading && !refreshing && stats.length === 0) {
+    return (
+      <SafeAreaView style={[styles.container, styles.centered]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <AnimatedView animationType="fade" duration={600}>
+          <Text style={styles.loadingText}>Chargement du tableau de bord...</Text>
+        </AnimatedView>
+      </SafeAreaView>
+    );
+  }
 
-  const recentTasks = [
-    { id: 1, title: 'Finaliser le design system', project: 'Mjoulia', due: 'Aujourd\'hui' },
-    { id: 2, title: 'Réviser les wireframes', project: 'Mjoulia', due: 'Demain' },
-    { id: 3, title: 'Appel client XYZ', project: 'Projet Alpha', due: '10 juin' },
-    { id: 4, title: 'Préparer présentation', project: 'Projet Beta', due: '12 juin' },
-  ];
+  // Si erreur
+  if (error && stats.length === 0) {
+    return (
+      <SafeAreaView style={[styles.container, styles.centered]}>
+        <Text style={styles.errorText}>Erreur de chargement</Text>
+        <Text style={styles.errorSubtext}>{error}</Text>
+        <Button title="Réessayer" onPress={loadDashboard} />
+      </SafeAreaView>
+    );
+  }
 
-  const upcomingEvents = [
-    { id: 1, title: 'Réunion équipe', time: '14:00', color: colors.primary },
-    { id: 2, title: 'Livraison sprint', time: '16:30', color: colors.success },
-    { id: 3, title: 'Appel support', time: '11:00', color: colors.info },
-  ];
-
-  const Widget = ({ title, children, action }) => (
-    <View style={styles.widget}>
-      <View style={styles.widgetHeader}>
-        <Text style={styles.widgetTitle}>{title}</Text>
-        {action && (
-          <TouchableOpacity onPress={action}>
-            <Text style={styles.widgetAction}>Voir tout</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-      {children}
-    </View>
+  const Widget = ({ title, children, action, index = 0 }) => (
+    <AnimatedView
+      animationType="slideBottom"
+      duration={400}
+      delay={index * 100}
+    >
+      <AnimatedCard elevation={2} style={styles.widget}>
+        <View style={styles.widgetHeader}>
+          <Text style={styles.widgetTitle}>{title}</Text>
+          {action && (
+            <AnimatedButton
+              title="Voir tout"
+              variant="ghost"
+              size="small"
+              onPress={action}
+              animationType="scale"
+            />
+          )}
+        </View>
+        {children}
+      </AnimatedCard>
+    </AnimatedView>
   );
 
   return (
@@ -78,86 +113,121 @@ const DashboardScreen = ({ navigation }) => {
         {/* Stats Grid */}
         <View style={styles.statsGrid}>
           {stats.map((stat, index) => (
-            <View key={index} style={styles.statCard}>
-              <Text style={styles.statIcon}>{stat.icon}</Text>
-              <Text style={styles.statValue}>{stat.value}</Text>
-              <Text style={styles.statLabel}>{stat.label}</Text>
-            </View>
+            <AnimatedView
+              key={index}
+              animationType="scale"
+              duration={400}
+              delay={index * 100}
+            >
+              <AnimatedCard elevation={1} style={styles.statCard}>
+                <AnimatedView animationType="fade" duration={600} delay={200 + index * 50}>
+                  <Text style={styles.statIcon}>{stat.icon}</Text>
+                </AnimatedView>
+                <AnimatedView animationType="slideBottom" duration={400} delay={300 + index * 50}>
+                  <Text style={styles.statValue}>{stat.value}</Text>
+                </AnimatedView>
+                <AnimatedView animationType="fade" duration={400} delay={400 + index * 50}>
+                  <Text style={styles.statLabel}>{stat.label}</Text>
+                </AnimatedView>
+              </AnimatedCard>
+            </AnimatedView>
           ))}
         </View>
 
         {/* Quick Actions */}
-        <View style={styles.quickActions}>
-          <Button
-            title="➕ Nouvelle tâche"
-            variant="outline"
-            size="small"
-            onPress={() => navigation.navigate('Tasks')}
-            style={styles.quickActionButton}
-          />
-          <Button
-            title="👥 Ajouter contact"
-            variant="outline"
-            size="small"
-            onPress={() => navigation.navigate('Contacts')}
-            style={styles.quickActionButton}
-          />
-          <Button
-            title="📊 Rapport"
-            variant="outline"
-            size="small"
-            onPress={() => {}}
-            style={styles.quickActionButton}
-          />
-        </View>
+        <AnimatedView animationType="slideBottom" duration={400} delay={200}>
+          <View style={styles.quickActions}>
+            <AnimatedButton
+              title="➕ Nouvelle tâche"
+              variant="outline"
+              size="small"
+              onPress={() => navigation.navigate('Tasks')}
+              style={styles.quickActionButton}
+              animationType="scale"
+            />
+            <AnimatedButton
+              title="👥 Ajouter contact"
+              variant="outline"
+              size="small"
+              onPress={() => navigation.navigate('Contacts')}
+              style={styles.quickActionButton}
+              animationType="scale"
+            />
+            <AnimatedButton
+              title="📊 Rapport"
+              variant="outline"
+              size="small"
+              onPress={() => {}}
+              style={styles.quickActionButton}
+              animationType="scale"
+            />
+          </View>
+        </AnimatedView>
 
         {/* Recent Tasks Widget */}
         <Widget
           title="Tâches récentes"
           action={() => navigation.navigate('Tasks')}
+          index={0}
         >
-          {recentTasks.map((task) => (
-            <TouchableOpacity key={task.id} style={styles.taskItem}>
-              <View style={styles.taskInfo}>
-                <Text style={styles.taskTitle}>{task.title}</Text>
-                <Text style={styles.taskProject}>{task.project}</Text>
-              </View>
-              <View style={styles.taskMeta}>
-                <Text style={styles.taskDue}>{task.due}</Text>
-                <TouchableOpacity style={styles.taskAction}>
-                  <Text style={styles.taskActionText}>→</Text>
-                </TouchableOpacity>
-              </View>
-            </TouchableOpacity>
-          ))}
+          {recentTasks.length > 0 ? (
+            recentTasks.map((task) => (
+              <TouchableOpacity key={task.id} style={styles.taskItem}>
+                <View style={styles.taskInfo}>
+                  <Text style={styles.taskTitle}>{task.title}</Text>
+                  <Text style={styles.taskProject}>{task.project}</Text>
+                </View>
+                <View style={styles.taskMeta}>
+                  <Text style={styles.taskDue}>{task.due}</Text>
+                  <TouchableOpacity style={styles.taskAction}>
+                    <Text style={styles.taskActionText}>→</Text>
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
+            ))
+          ) : (
+            <Text style={styles.emptyText}>Aucune tâche récente</Text>
+          )}
         </Widget>
 
         {/* Upcoming Events Widget */}
-        <Widget title="Événements à venir">
-          {upcomingEvents.map((event) => (
-            <View key={event.id} style={styles.eventItem}>
-              <View style={[styles.eventDot, { backgroundColor: event.color }]} />
-              <View style={styles.eventInfo}>
-                <Text style={styles.eventTitle}>{event.title}</Text>
-                <Text style={styles.eventTime}>{event.time}</Text>
+        <Widget title="Événements à venir" index={1}>
+          {upcomingEvents.length > 0 ? (
+            upcomingEvents.map((event) => (
+              <View key={event.id} style={styles.eventItem}>
+                <View style={[styles.eventDot, { backgroundColor: event.color }]} />
+                <View style={styles.eventInfo}>
+                  <Text style={styles.eventTitle}>{event.title}</Text>
+                  <Text style={styles.eventTime}>{event.time}</Text>
+                </View>
+                <TouchableOpacity style={styles.eventAction}>
+                  <Text style={styles.eventActionText}>Rejoindre</Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity style={styles.eventAction}>
-                <Text style={styles.eventActionText}>Rejoindre</Text>
-              </TouchableOpacity>
-            </View>
-          ))}
+            ))
+          ) : (
+            <Text style={styles.emptyText}>Aucun événement à venir</Text>
+          )}
         </Widget>
 
         {/* Productivity Tip */}
-        <View style={styles.tipCard}>
-          <Text style={styles.tipIcon}>💡</Text>
-          <View style={styles.tipContent}>
-            <Text style={styles.tipTitle}>Conseil productivité</Text>
-            <Text style={styles.tipText}>
-              Essayez la technique Pomodoro : 25 min de travail concentré suivies de 5 min de pause.
-            </Text>
-          </View>
-        </View>
+        <AnimatedView animationType="fade" duration={600} delay={600}>
+          <AnimatedCard elevation={1} style={styles.tipCard}>
+            <AnimatedView animationType="scale" duration={400}>
+              <Text style={styles.tipIcon}>💡</Text>
+            </AnimatedView>
+            <View style={styles.tipContent}>
+              <AnimatedView animationType="slideBottom" duration={400} delay={100}>
+                <Text style={styles.tipTitle}>Conseil productivité</Text>
+              </AnimatedView>
+              <AnimatedView animationType="fade" duration={400} delay={200}>
+                <Text style={styles.tipText}>
+                  Essayez la technique Pomodoro : 25 min de travail concentré suivies de 5 min de pause.
+                </Text>
+              </AnimatedView>
+            </View>
+          </AnimatedCard>
+        </AnimatedView>
       </ScrollView>
     </SafeAreaView>
   );
@@ -167,6 +237,33 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  centered: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  loadingText: {
+    ...typography.body,
+    color: colors.textLight,
+    marginTop: spacing.md,
+  },
+  errorText: {
+    ...typography.heading3,
+    color: colors.error,
+    marginBottom: spacing.sm,
+  },
+  errorSubtext: {
+    ...typography.body,
+    color: colors.textLight,
+    marginBottom: spacing.lg,
+    textAlign: 'center',
+  },
+  emptyText: {
+    ...typography.body,
+    color: colors.textLight,
+    textAlign: 'center',
+    paddingVertical: spacing.lg,
   },
   scrollView: {
     flex: 1,
